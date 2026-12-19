@@ -20,7 +20,6 @@
     if (shot) return;
     shot = true;
     Music.start();
-    $("#music").hidden = false;
 
     bowBtn.classList.add("pulled");
     $("#bowString").setAttribute("d", "M18 96 L120 130 L222 96");
@@ -80,6 +79,7 @@
     FX.setMood("party");
     FX.burst(innerWidth / 2, innerHeight / 2, 200, 600);
     scenes[0].classList.add("entering");
+    Music.song();
     updateProgress();
     await wait(900);
     intro.hidden = true;
@@ -138,15 +138,21 @@
 
   /* ================= music controls ================= */
   $("#playBtn").addEventListener("click", () => {
-    const on = Music.toggle();
+    Music.onchange(Music.toggle());
+  });
+  Music.onchange = (on) => {
     $("#music").classList.toggle("paused", !on);
     $("#playBtn").setAttribute("aria-label", on ? "Pause music" : "Play music");
-  });
+  };
   $("#muteBtn").addEventListener("click", () => {
     const muted = Music.toggleMute();
     $("#muteBtn").textContent = muted ? "🔇" : "🔊";
     $("#muteBtn").setAttribute("aria-label", muted ? "Unmute music" : "Mute music");
   });
+
+  // soft music from the moment the page opens (or from the first tap, if the browser blocks it)
+  Music.start();
+  $("#music").hidden = false;
 
   /* ================= SCENE 2: card ================= */
   $("#card").addEventListener("click", () => {
@@ -159,142 +165,30 @@
   });
 
   /* ================= SCENE 3: photos ================= */
-  const captions = SITE.captions;
+  const photos = SITE.photos.map(([src, caption, focus]) => ({ src, caption, focus }));
   const gallery = $("#gallery");
-  const photos = captions.map(() => ({ src: "", file: "" }));
   const backNotes = ["You & me 💕", "Forever this 🥹", "Cutest ever 🌸", "My heart 💗", "Love you 😘", "Us ✨"];
 
-  captions.forEach((caption, i) => {
+  photos.forEach(({ src, caption, focus }, i) => {
     const holder = document.createElement("div");
     holder.className = "float";
     holder.style.cssText = `--rot:${2 + (i % 3) * 1.4}deg;--dur:${5 + (i % 4)}s;--delay:${-i * .9}s`;
     holder.innerHTML = `
       <button type="button" class="polaroid">
         <span class="p-inner">
-          <span class="p-face"><span class="p-photo"></span><span class="p-label"></span></span>
+          <span class="p-face"><span class="p-photo"><img alt=""></span><span class="p-label"></span></span>
           <span class="p-face p-back" aria-hidden="true">${backNotes[i % backNotes.length]}</span>
         </span>
       </button>`;
     gallery.appendChild(holder);
-    holder.firstElementChild.addEventListener("click", () => (photos[i].src ? openBox(i) : chooseFor(i)));
-  });
-
-  function paint(i) {
-    const btn = gallery.children[i].firstElementChild;
-    const box = btn.querySelector(".p-photo");
-    box.textContent = "";
-    if (photos[i].src) {
-      const img = new Image();
-      img.src = photos[i].src;
-      img.alt = captions[i];
-      box.appendChild(img);
-    } else {
-      box.innerHTML = '<span class="p-empty"><b>📷</b>Add our photo</span>';
-    }
-    btn.querySelector(".p-label").textContent = photos[i].src ? captions[i] : `Memory #${i + 1}`;
-    btn.setAttribute("aria-label", photos[i].src ? `Open photo: ${captions[i]}` : `Add photo ${i + 1}`);
-  }
-
-  // look for photos/1.jpg, photos/1.png ... committed to the repository
-  function findFile(i) {
-    const list = ["jpg", "jpeg", "png", "webp", "JPG", "JPEG", "PNG"].map((e) => `photos/${i + 1}.${e}`);
-    return new Promise((done) => {
-      (function next(n) {
-        if (n >= list.length) return done("");
-        const img = new Image();
-        img.onload = () => done(list[n]);
-        img.onerror = () => next(n + 1);
-        img.src = list[n];
-      })(0);
-    });
-  }
-
-  /* uploads are kept in IndexedDB on this device */
-  const dbReady = new Promise((done) => {
-    try {
-      const req = indexedDB.open("kiku-memories", 1);
-      req.onupgradeneeded = () => req.result.createObjectStore("photos");
-      req.onsuccess = () => done(req.result);
-      req.onerror = () => done(null);
-    } catch (e) { done(null); }
-  });
-  async function store(mode, action) {
-    const db = await dbReady;
-    if (!db) return undefined;
-    return new Promise((done) => {
-      const tx = db.transaction("photos", mode);
-      const req = action(tx.objectStore("photos"));
-      tx.oncomplete = () => done(req.result);
-      tx.onerror = tx.onabort = () => done(undefined);
-    });
-  }
-
-  function setBlob(i, blob) {
-    if (photos[i].src.startsWith("blob:")) URL.revokeObjectURL(photos[i].src);
-    photos[i].src = blob ? URL.createObjectURL(blob) : photos[i].file;
-    paint(i);
-  }
-
-  async function loadPhotos() {
-    photos.forEach((_, i) => paint(i));
-    await Promise.all(photos.map(async (p, i) => {
-      p.file = await findFile(i);
-      const saved = await store("readonly", (s) => s.get(i));
-      setBlob(i, saved);
-    }));
-  }
-
-  async function shrink(file) {
-    const url = URL.createObjectURL(file);
-    try {
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      return await new Promise((done) => canvas.toBlob(done, "image/jpeg", .86));
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
-
-  async function addPhoto(i, file) {
-    try {
-      const blob = await shrink(file);
-      await store("readwrite", (s) => s.put(blob, i));
-      setBlob(i, blob);
-    } catch (e) {
-      alert(`Sorry, "${file.name}" could not be opened. Please try a JPG or PNG.`);
-    }
-  }
-
-  let target = 0;
-  function chooseFor(i) { target = i; $("#oneInput").click(); }
-  $("#oneInput").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    await addPhoto(target, file);
-    if (box.open) openBox(target);
-  });
-
-  // bulk: fill empty frames first, then replace from the start
-  $("#bulkInput").addEventListener("change", async (e) => {
-    const files = [...e.target.files].slice(0, photos.length);
-    e.target.value = "";
-    const empty = photos.map((p, i) => i).filter((i) => !photos[i].src);
-    const filled = photos.map((p, i) => i).filter((i) => photos[i].src);
-    const order = empty.concat(filled);
-    for (let n = 0; n < files.length; n++) await addPhoto(order[n], files[n]);
-  });
-
-  $("#resetPhotos").addEventListener("click", async () => {
-    if (!confirm("Remove the photos added on this device?")) return;
-    await store("readwrite", (s) => s.clear());
-    photos.forEach((_, i) => setBlob(i, null));
+    const btn = holder.firstElementChild;
+    const img = btn.querySelector("img");
+    img.src = src;
+    img.alt = caption;
+    img.style.objectPosition = focus || "center";
+    btn.querySelector(".p-label").textContent = caption;
+    btn.setAttribute("aria-label", `Open photo: ${caption}`);
+    btn.addEventListener("click", () => openBox(i));
   });
 
   /* lightbox */
@@ -303,26 +197,21 @@
   function openBox(i) {
     shown = i;
     $("#lbImg").src = photos[i].src;
-    $("#lbImg").alt = captions[i];
-    $("#lbCap").textContent = captions[i];
+    $("#lbImg").alt = photos[i].caption;
+    $("#lbCap").textContent = photos[i].caption;
     if (!box.open) box.showModal();
   }
   function stepBox(dir) {
-    for (let n = 1; n <= photos.length; n++) {
-      const i = (shown + dir * n + photos.length * n) % photos.length;
-      if (photos[i].src) return openBox(i);
-    }
+    openBox((shown + dir + photos.length) % photos.length);
   }
   $("#lbClose").addEventListener("click", () => box.close());
   $("#lbPrev").addEventListener("click", () => stepBox(-1));
   $("#lbNext").addEventListener("click", () => stepBox(1));
-  $("#lbChange").addEventListener("click", () => chooseFor(shown));
   box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
   box.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") stepBox(-1);
     if (e.key === "ArrowRight") stepBox(1);
   });
-  loadPhotos();
 
   // now and then one polaroid flips over
   if (!FX.calm) {

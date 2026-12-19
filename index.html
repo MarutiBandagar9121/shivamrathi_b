@@ -89,6 +89,12 @@
       <h2 class="title script rainbow">Happy Birthday, My Beautiful Kiku ❤️</h2>
       <p class="lead reveal">You are my favourite person, my happiness and my forever.</p>
 
+      <div class="song-card glass reveal" id="songCard">
+        <p class="script">Your birthday song 🎶</p>
+        <div class="song-frame"><div id="ytPlayer"></div></div>
+        <small>Tap ▶ if it doesn't start by itself</small>
+      </div>
+
       <button type="button" class="card3d reveal" id="card" aria-expanded="false" aria-label="Open your birthday card">
         <span class="card-inside">
           <span class="script card-head">My dearest Kiku,</span>
@@ -116,15 +122,6 @@
       <p class="sub reveal">Every Picture Has a Story</p>
 
       <div class="gallery" id="gallery"></div>
-
-      <div class="upload reveal">
-        <label class="btn soft">📷 Add / replace photos
-          <input type="file" id="bulkInput" accept="image/*" multiple class="sr-only">
-        </label>
-        <button type="button" class="btn soft" id="resetPhotos">↺ Reset</button>
-        <small>Photos you add here are saved only on this device.</small>
-      </div>
-      <input type="file" id="oneInput" accept="image/*" hidden>
 
       <button type="button" class="btn next" data-next="story">NEXT: Our Love Story 💞</button>
     </section>
@@ -313,7 +310,6 @@
     </figure>
     <div class="row">
       <button type="button" class="btn soft" id="lbPrev" aria-label="Previous photo">‹</button>
-      <button type="button" class="btn soft" id="lbChange">📷 Change photo</button>
       <button type="button" class="btn soft" id="lbNext" aria-label="Next photo">›</button>
     </div>
   </dialog>

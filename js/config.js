@@ -2,25 +2,31 @@
    EDIT ME — photos, captions, music and messages live here.
    ============================================================ */
 window.SITE = {
+  // Birthday song from YouTube, shown as a small player on the celebration screen.
+  // youtube is the video id (the part after "v="). Leave "" to turn it off.
+  youtube: "ZEMukbsm4pY",
+  youtubeStart: 6,
+
+  // Background music until the birthday song starts.
   // Put a song at music/song.mp3 and set: song: "music/song.mp3"
   // Leave empty to play the built-in soft music-box melody.
   song: "",
 
-  // Put photos in the "photos" folder named 1.jpg, 2.jpg, 3.jpg ...
-  // (.jpg, .jpeg, .png and .webp all work). One caption per photo.
-  captions: [
-    "My favourite face in the whole world ❤️",
-    "That smile. I'm a goner. 🥹",
-    "You + me = home 🏡",
-    "A little moment, a forever memory ✨",
-    "Look at my princess 👑",
-    "My happiness, captured 📸",
-    "Even the camera fell for you 💘",
-    "Dimple Queen in her natural habitat 😍",
-    "I'd relive this day a thousand times 🌸",
-    "Miles apart, never heart apart 💌",
-    "The reason behind my silly smile 😊",
-    "Forever starts with you 💍"
+  // [file, caption, thumbnail focus (optional)]. Add, remove or reorder lines.
+  // Focus picks the part kept in the small frame: "center 20%" is near the top.
+  photos: [
+    ["photos/1.jpeg", "Date night, and that smile of yours 🌙"],
+    ["photos/2.jpeg", "Forehead kisses, my favourite kind 😘"],
+    ["photos/3.jpeg", "The way you look at me ❤️"],
+    ["photos/4.jpeg", "My favourite place is right here 🤗", "center 65%"],
+    ["photos/5.jpeg", "Staring contest: I lose every time 👀"],
+    ["photos/6.jpeg", "Birthday memories, and many more to come 🎂"],
+    ["photos/7.jpeg", "Jhagralu Queen in action 🥊"],
+    ["photos/8.jpeg", "Long roads, with you beside me 🏍️"],
+    ["photos/9.jpeg", "You looking up, me falling harder 🥰"],
+    ["photos/10.jpeg", "I'll follow you anywhere 🤝"],
+    ["photos/11.jpeg", "Never letting go 🤞", "center 80%"],
+    ["photos/12.jpeg", "Quiet evenings, just us 🌆"]
   ],
 
   nicknames: [

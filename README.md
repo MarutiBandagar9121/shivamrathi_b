@@ -2,15 +2,9 @@
 
 Plain HTML, CSS and JavaScript. No build step.
 
-## Add your photos (do this before sharing)
+## Photos
 
-1. Copy your photos into the `photos` folder.
-2. Name them `1.jpg`, `2.jpg`, ... up to `12.jpg` (`.jpeg`, `.png`, `.webp` also work).
-3. Edit the captions in `js/config.js`. The number of captions sets the number of photo frames, so delete captions you don't need.
-
-iPhone `.heic` photos must be converted to `.jpg` first. Resize large photos to about 1600px so they load quickly on mobile data.
-
-The "Add / replace photos" button on the site saves photos **only in that browser**. Photos added that way will not show on her phone, so use the `photos` folder.
+The gallery shows the files listed under `photos` in `js/config.js`. To change one, put the new file in the `photos` folder and update its line. Resize large photos to about 1600px so they load quickly on mobile data. iPhone `.heic` photos must be converted to `.jpg` first.
 
 ## Add your own song (optional)
 

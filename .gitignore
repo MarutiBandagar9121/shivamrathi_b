@@ -21,4 +21,8 @@ node_modules/
 *.heic
 *.HEIC
 
+# Original copies (the site uses photos/)
+images/
+*.zip
+
 # Do NOT ignore photos/, music/ or .nojekyll: the live site needs them.

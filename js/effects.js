@@ -300,8 +300,54 @@
     timer = setInterval(schedule, 100);
   }
 
+  /* YouTube birthday song: once it starts, the music buttons control it */
+  let yt = null, ytReady = false, onSong = false, wanted = false;
+  const notify = () => window.Music.onchange && window.Music.onchange(playing);
+
+  function stopBackground() {
+    if (audio) audio.pause();
+    clearInterval(timer);
+    if (ctx) ctx.suspend();
+  }
+
+  if (window.SITE.youtube) {
+    window.onYouTubeIframeAPIReady = () => {
+      const start = window.SITE.youtubeStart || 0;
+      yt = new YT.Player("ytPlayer", {
+        videoId: window.SITE.youtube,
+        playerVars: { start, playsinline: 1, rel: 0 },
+        events: {
+          onReady() {
+            ytReady = true;
+            if (muted) yt.mute();
+            if (wanted) yt.playVideo();
+          },
+          onStateChange(e) {
+            if (e.data === YT.PlayerState.PLAYING) {
+              onSong = playing = true;
+              stopBackground();
+              notify();
+            } else if (onSong && e.data === YT.PlayerState.PAUSED) {
+              playing = false;
+              notify();
+            } else if (e.data === YT.PlayerState.ENDED) {
+              yt.seekTo(start);
+              yt.playVideo();
+            }
+          }
+        }
+      });
+    };
+    const api = document.createElement("script");
+    api.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(api);
+  } else {
+    document.getElementById("songCard").remove();
+  }
+
   function play() {
     playing = true;
+    if (onSong) { yt.playVideo(); return; }
     const song = window.SITE.song;
     if (song && !audio) {
       audio = new Audio(song);
@@ -315,9 +361,19 @@
   }
   function pause() {
     playing = false;
-    if (audio) audio.pause();
-    clearInterval(timer);
-    if (ctx) ctx.suspend();
+    if (onSong) yt.pauseVideo();
+    stopBackground();
+  }
+
+  /* Browsers hold sound back until the first tap or key press */
+  const blocked = () => playing && !onSong && (audio ? audio.paused : !!ctx && ctx.state !== "running");
+  function unlock() {
+    if (!blocked()) return;
+    if (audio) audio.play().catch(() => {});
+    else ctx.resume();
+  }
+  for (const type of ["click", "touchend", "keydown"]) {
+    document.addEventListener(type, (e) => { if (!e.target.closest("#music")) unlock(); }, true);
   }
 
   let resumeOnReturn = false;
@@ -328,11 +384,17 @@
 
   window.Music = {
     start() { if (!playing) play(); },
-    toggle() { playing ? pause() : play(); return playing; },
+    song() { wanted = true; if (ytReady) yt.playVideo(); },
+    toggle() {
+      if (blocked()) unlock();
+      else playing ? pause() : play();
+      return playing;
+    },
     toggleMute() {
       muted = !muted;
       if (audio) audio.muted = muted;
       if (master) master.gain.value = muted ? 0 : 1;
+      if (ytReady) muted ? yt.mute() : yt.unMute();
       return muted;
     }
   };
