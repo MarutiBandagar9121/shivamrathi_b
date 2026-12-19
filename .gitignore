@@ -1,0 +1,24 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor folders
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+*.tmp
+*~
+
+# Local tooling
+.claude/
+node_modules/
+.env
+
+# iPhone originals the site cannot display (convert to .jpg first)
+*.heic
+*.HEIC
+
+# Do NOT ignore photos/, music/ or .nojekyll: the live site needs them.

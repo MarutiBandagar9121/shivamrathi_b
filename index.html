@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A Magical Birthday Surprise for Kiku</title>
+  <meta name="description" content="A little magic, made with love.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffd6e8">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💖</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@1,700;1,800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="locked">
+  <noscript><p class="noscript">Please turn on JavaScript to open your surprise 💖</p></noscript>
+
+  <div class="sky" aria-hidden="true">
+    <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span><span class="cloud c4"></span>
+  </div>
+  <canvas id="ambient" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <div class="progress" id="progress" hidden>
+    <div class="progress-track" role="progressbar" aria-label="Surprise explored" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div>
+    <p id="progressText"></p>
+  </div>
+  <div class="music" id="music" hidden>
+    <button type="button" id="playBtn" aria-label="Pause music" title="Play / pause"><span class="disc">🎵</span></button>
+    <button type="button" id="muteBtn" aria-label="Mute music" title="Mute">🔊</button>
+  </div>
+  <button type="button" id="topBtn" class="top-btn" aria-label="Back to top" hidden>↑</button>
+
+  <!-- ===== SCENE 1 : ARROW INTRO ===== -->
+  <section id="intro" class="intro">
+    <div class="intro-text" id="introText">
+      <h1 class="script">Hey Kiku Baby... ❤️</h1>
+      <p>Someone has a magical surprise for you!</p>
+      <p class="ready">Are you ready, my princess?</p>
+    </div>
+
+    <div class="balloon-wrap" id="balloon" aria-hidden="true">
+      <i class="tw t1">✦</i><i class="tw t2">✧</i><i class="tw t3">✦</i><i class="tw t4">✧</i><i class="tw t5">✦</i>
+      <svg viewBox="0 0 200 260" class="balloon">
+        <defs>
+          <radialGradient id="bg" cx="35%" cy="28%" r="75%">
+            <stop offset="0" stop-color="#ffe3f0"/><stop offset=".45" stop-color="#ff8fc0"/><stop offset="1" stop-color="#e8458b"/>
+          </radialGradient>
+        </defs>
+        <path fill="url(#bg)" d="M100 178C40 140 8 108 8 68 8 36 32 14 60 14c18 0 32 9 40 24 8-15 22-24 40-24 28 0 52 22 52 54 0 40-32 72-92 110Z"/>
+        <path fill="#e8458b" d="M100 176l-10 14h20z"/>
+        <path fill="none" stroke="#d99bb8" stroke-width="2" d="M100 190c-14 18 16 28 0 46-8 9-6 16 2 22"/>
+        <ellipse cx="52" cy="54" rx="13" ry="24" transform="rotate(35 52 54)" fill="#fff" opacity=".55"/>
+      </svg>
+    </div>
+
+    <button type="button" class="bow-btn" id="bowBtn" aria-label="Shoot the magic arrow">
+      <svg viewBox="0 0 240 170" aria-hidden="true">
+        <defs>
+          <linearGradient id="gold" x1="0" x2="1">
+            <stop offset="0" stop-color="#b8862b"/><stop offset=".5" stop-color="#ffe9a3"/><stop offset="1" stop-color="#c8952f"/>
+          </linearGradient>
+        </defs>
+        <path d="M18 96C40 28 90 40 120 28c30 12 80 0 102 68" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="18" cy="96" r="7" fill="url(#gold)"/><circle cx="222" cy="96" r="7" fill="url(#gold)"/>
+        <path id="bowString" d="M18 96 L120 96 L222 96" fill="none" stroke="#c9a45c" stroke-width="2"/>
+        <g id="bowArrow">
+          <path d="M120 10V106" stroke="url(#gold)" stroke-width="5"/>
+          <path d="M120 0l-12 22 12-7 12 7z" fill="#ff5c9d"/>
+          <path d="M120 88l-14 18v14l14-12 14 12v-14z" fill="#c9a0ff"/>
+        </g>
+      </svg>
+      <span class="hint">Tap the bow 🏹</span>
+    </button>
+
+    <div class="reveal-box" id="introReveal" hidden>
+      <h2 class="glow caps">HAPPY BIRTHDAY KIKU ❤️</h2>
+      <button type="button" class="btn glow-btn" id="seeBtn">✨ SEE YOUR SURPRISE ✨</button>
+    </div>
+  </section>
+
+  <main id="main" hidden>
+
+    <!-- ===== SCENE 2 : CELEBRATION ===== -->
+    <section id="party" class="scene party" data-ambient="party" data-name="The Celebration">
+      <div class="bunting" aria-hidden="true"></div>
+      <h2 class="title script rainbow">Happy Birthday, My Beautiful Kiku ❤️</h2>
+      <p class="lead reveal">You are my favourite person, my happiness and my forever.</p>
+
+      <button type="button" class="card3d reveal" id="card" aria-expanded="false" aria-label="Open your birthday card">
+        <span class="card-inside">
+          <span class="script card-head">My dearest Kiku,</span>
+          <span>Today the world got its prettiest dimples, and one very lucky guy got his whole world. 🌍</span>
+          <span>May your day be as sweet as your smile and as magical as you make my life.</span>
+          <span class="script card-sign">All my love, Shivuu ❤️</span>
+        </span>
+        <span class="card-cover">
+          <span class="card-face card-front">
+            <span class="card-emoji">🎁</span>
+            <span class="script card-head">For My Birthday Girl</span>
+            <small>tap to open 💌</small>
+          </span>
+          <span class="card-face card-back"></span>
+        </span>
+      </button>
+
+      <button type="button" class="btn next" data-next="memories">NEXT: Our Little World 📸</button>
+    </section>
+
+    <!-- ===== SCENE 3 : PHOTOS ===== -->
+    <section id="memories" class="scene memories" data-ambient="hearts" data-name="Our Memories" hidden>
+      <h2 class="title script">Our Little World ❤️</h2>
+      <p class="lead reveal">Some Memories, A Lifetime of Love</p>
+      <p class="sub reveal">Every Picture Has a Story</p>
+
+      <div class="gallery" id="gallery"></div>
+
+      <div class="upload reveal">
+        <label class="btn soft">📷 Add / replace photos
+          <input type="file" id="bulkInput" accept="image/*" multiple class="sr-only">
+        </label>
+        <button type="button" class="btn soft" id="resetPhotos">↺ Reset</button>
+        <small>Photos you add here are saved only on this device.</small>
+      </div>
+      <input type="file" id="oneInput" accept="image/*" hidden>
+
+      <button type="button" class="btn next" data-next="story">NEXT: Our Love Story 💞</button>
+    </section>
+
+    <!-- ===== SCENE 4 : LOVE STORY ===== -->
+    <section id="story" class="scene story" data-ambient="petals" data-name="Our Love Story" hidden>
+      <h2 class="title script">Our Love Story 💞</h2>
+      <ol class="timeline">
+        <li class="reveal"><div class="glass">
+          <span class="t-icon">👀</span><time datetime="2023-10-23">Around 23 October 2023</time>
+          <h3>The day we first met</h3>
+          <p>Vega Center, Siliguri. An ordinary place that quietly became my favourite one.</p>
+        </div></li>
+        <li class="reveal"><div class="glass">
+          <span class="t-icon">💍</span><time datetime="2024-12-08">8 December 2024</time>
+          <h3>Officially "us"</h3>
+          <p>The day you became mine and I became yours. Best decision ever.</p>
+          <p class="counter"><b id="daysUs">0</b> days of being yours, and counting</p>
+        </div></li>
+        <li class="reveal"><div class="glass">
+          <span class="t-icon">✈️</span><time>Right now</time>
+          <h3>Sikkim 🏔️ &amp; Pune 🌆</h3>
+          <div class="distance" aria-hidden="true">
+            <span>👧<small>Sikkim</small></span>
+            <span class="d-line"><i>💌</i></span>
+            <span>👦<small>Pune</small></span>
+          </div>
+          <p>So many kilometres between us, and not even one between our hearts.</p>
+        </div></li>
+        <li class="reveal"><div class="glass">
+          <span class="t-icon">🎢</span><time>All along the way</time>
+          <h3>Our rollercoaster</h3>
+          <div class="chips"><span>Fights 🥊</span><span>Arguments 🗯️</span><span>Anger 😤</span><span>Breakups 💔</span><span>Patchups 🩹</span><span>Drama 🎭</span><span>Endless love ♾️</span></div>
+          <p>And after every single round, we still choose each other.</p>
+        </div></li>
+        <li class="reveal"><div class="glass">
+          <span class="t-icon">🏡</span><time>Someday, forever</time>
+          <h3>Our dream</h3>
+          <p>To spend our entire life together. Same home, same chai, same silly fights, every single day.</p>
+        </div></li>
+      </ol>
+      <button type="button" class="btn next" data-next="crazy">NEXT: Our Crazy World 😂</button>
+    </section>
+
+    <!-- ===== SCENE 5 : MEMES ===== -->
+    <section id="crazy" class="scene crazy" data-ambient="fun" data-name="Crazy Moments" hidden>
+      <h2 class="title script">Our Crazy Little World 😂❤️</h2>
+
+      <div class="memes">
+        <figure class="meme reveal">
+          <p class="meme-top">Kiku: "I'm not angry."</p>
+          <div class="sticker angry" aria-hidden="true">😤</div>
+          <figcaption>Professional Jhagralu Queen.</figcaption>
+        </figure>
+        <figure class="meme reveal">
+          <p class="meme-top">Me: *breathes*<br>Kiku: "Why like that?"</p>
+          <div class="sticker spin" aria-hidden="true">🤨</div>
+          <figcaption>My favourite headache.</figcaption>
+        </figure>
+        <figure class="meme reveal">
+          <p class="meme-top">"Don't talk to me."<br><em>2 minutes later:</em> "Why aren't you talking?"</p>
+          <div class="sticker wiggle" aria-hidden="true">📱</div>
+          <figcaption>You're my daily dose of drama.</figcaption>
+        </figure>
+        <figure class="meme reveal">
+          <p class="meme-top">Kiku, fully furious, ready for war</p>
+          <div class="sticker bounce" aria-hidden="true">🥺</div>
+          <figcaption>Even your anger looks cute to me.</figcaption>
+        </figure>
+        <figure class="meme reveal">
+          <p class="meme-top">Relationship recipe</p>
+          <div class="bars">
+            <label>Drama <span style="--w:92%"></span></label>
+            <label>Nakhre <span style="--w:97%"></span></label>
+            <label>Peace <span style="--w:8%"></span></label>
+            <label>Love <span style="--w:100%"></span></label>
+          </div>
+          <figcaption>Fight with me, but never leave me.</figcaption>
+        </figure>
+        <figure class="meme reveal">
+          <p class="meme-top">Who wins every argument?</p>
+          <div class="versus" aria-hidden="true"><span>👸<small>Always her</small></span><b>VS</b><span>🙇<small>"Sorry baby"</small></span></div>
+          <figcaption>Surprising absolutely nobody.</figcaption>
+        </figure>
+      </div>
+
+      <div class="games">
+        <div class="glass game reveal">
+          <h3>Jhagralu-o-meter 🌡️</h3>
+          <div class="mood" id="moodFace" aria-hidden="true">😠</div>
+          <div class="meter"><span id="meterFill"></span></div>
+          <p id="moodText" aria-live="polite">Danger level: handle with chocolate.</p>
+          <div class="row">
+            <button type="button" class="btn soft" data-mood="-30">🍫 Give chocolate</button>
+            <button type="button" class="btn soft" data-mood="-25">🤗 Hug her</button>
+            <button type="button" class="btn soft" data-mood="25">👉 Poke her</button>
+          </div>
+        </div>
+        <div class="glass game reveal">
+          <h3>Important question 🧐</h3>
+          <p id="askText" aria-live="polite">Are you still angry with me?</p>
+          <div class="row ask">
+            <button type="button" class="btn" id="noAngry">No, I love you 🥰</button>
+            <button type="button" class="btn soft" id="yesAngry">Yes 😤</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn next" data-next="quotes">NEXT: Words from my heart 💌</button>
+    </section>
+
+    <!-- ===== SCENE 6 : QUOTES ===== -->
+    <section id="quotes" class="scene quotes" data-ambient="stars" data-name="Love Notes" hidden>
+      <h2 class="title script">Little Things My Heart Says 💌</h2>
+      <div class="quote-grid">
+        <blockquote class="reveal q1">Distance means nothing when someone means everything.</blockquote>
+        <blockquote class="reveal q2">You're my today, my tomorrow and my forever.</blockquote>
+        <blockquote class="reveal q3">I would choose you in every lifetime.</blockquote>
+        <blockquote class="reveal q4">Your smile is my favourite notification.</blockquote>
+        <blockquote class="reveal q5">Home is wherever you are.</blockquote>
+        <blockquote class="reveal q6">Even after a thousand fights, my heart chooses you.</blockquote>
+      </div>
+      <button type="button" class="btn next" data-next="names">NEXT: My names for you 🎀</button>
+    </section>
+
+    <!-- ===== SCENE 7 : NICKNAMES ===== -->
+    <section id="names" class="scene names" data-ambient="bubbles" data-name="Cute Names" hidden>
+      <h2 class="title script">What I Call My Favourite Girl ❤️</h2>
+      <p class="lead reveal">Tap a heart 💗</p>
+      <div class="bubbles" id="bubbles"></div>
+      <div class="glass nick-msg" id="nickMsg" aria-live="polite"><p>Every name is another way of saying I love you.</p></div>
+      <button type="button" class="btn next" data-next="cake">NEXT: Cake time 🎂</button>
+    </section>
+
+    <!-- ===== SCENE 8 : CAKE ===== -->
+    <section id="cake" class="scene cake-scene" data-ambient="sparkle" data-name="Make a Wish" hidden>
+      <h2 class="title script">Make a Wish, My Kiku! 🎂</h2>
+      <p class="lead reveal">Close your eyes, wish, then blow.</p>
+
+      <div class="cake" id="cakeArt">
+        <div class="candles">
+          <span class="candle"><i class="flame"></i><i class="smoke"></i></span>
+          <span class="candle"><i class="flame"></i><i class="smoke"></i></span>
+          <span class="candle"><i class="flame"></i><i class="smoke"></i></span>
+          <span class="candle"><i class="flame"></i><i class="smoke"></i></span>
+          <span class="candle"><i class="flame"></i><i class="smoke"></i></span>
+        </div>
+        <div class="tier tier1"><span class="drip"></span></div>
+        <div class="tier tier2"><span class="drip"></span><b class="script">Kiku ❤️</b></div>
+        <div class="tier tier3"><span class="drip"></span></div>
+        <div class="plate"></div>
+      </div>
+
+      <button type="button" class="btn glow-btn" id="blowBtn">✨ Blow the Candles ✨</button>
+      <p class="wish script glow" id="wish" aria-live="polite"></p>
+      <button type="button" class="btn next" data-next="finale">NEXT: One last surprise 🎇</button>
+    </section>
+
+    <!-- ===== SCENE 9 : FINALE ===== -->
+    <section id="finale" class="scene finale" data-ambient="finale" data-name="Grand Surprise" hidden>
+      <h2 class="mega caps" id="mega">HAPPY BIRTHDAY TO YOU, MY KIKU ❤️</h2>
+      <p class="titles reveal">My Dimple Queen, My Vampire Teer, My Dhimni, My Jhagralu, My Baby, My Babu, My Princess, My Everything.</p>
+
+      <article class="letter reveal">
+        <span class="seal" aria-hidden="true">💌</span>
+        <p class="script letter-head">Baby,</p>
+        <p>I know we fight, we argue, we get angry and sometimes things get difficult. But no matter how many ups and downs come into our lives, I will always want you beside me.</p>
+        <p>You are my happiness, my favourite person and my biggest blessing.</p>
+        <p>I wish I could be there today to hold your hand, hug you tightly and celebrate your special day. Until then, let this little surprise remind you how much you mean to me.</p>
+        <p class="love caps">I LOVE YOU SO MUCH, KIKU. ❤️</p>
+      </article>
+
+      <footer class="reveal">
+        <div class="beat" aria-hidden="true">❤️</div>
+        <p>Made with infinite love, only for you ❤️</p>
+        <p class="script sign">Forever Yours, Shivuu ❤️</p>
+        <button type="button" class="btn soft" id="replayBtn">🔁 Relive the magic</button>
+      </footer>
+    </section>
+  </main>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Photo memory">
+    <button type="button" class="lb-close" id="lbClose" aria-label="Close">✕</button>
+    <figure>
+      <img id="lbImg" alt="">
+      <figcaption class="script" id="lbCap"></figcaption>
+    </figure>
+    <div class="row">
+      <button type="button" class="btn soft" id="lbPrev" aria-label="Previous photo">‹</button>
+      <button type="button" class="btn soft" id="lbChange">📷 Change photo</button>
+      <button type="button" class="btn soft" id="lbNext" aria-label="Next photo">›</button>
+    </div>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
